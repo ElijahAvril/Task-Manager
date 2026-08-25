@@ -2,8 +2,8 @@
 
 A full-stack backend REST API for managing tasks with per-user authentication, built to explore production-grade backend patterns — from raw HTTP routes up through containerized cloud deployment with CI.
 
-**🔗 Live demo:** `https://your-app-name.up.railway.app/docs` *(replace with your Railway URL)*
-**📦 Repo:** `https://github.com/your-username/task-manager-api` *(replace with your repo URL)*
+**🔗 Live demo:** `task-manager-production-ab95.up.railway.app/docs'
+**📦 Repo:** `https://github.com/ElijahAvril/task-manager-api
 
 ---
 
