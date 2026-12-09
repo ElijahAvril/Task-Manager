@@ -1,0 +1,22 @@
+# Secrets: production config comes from Railway variables, never from files
+.env
+.env.*
+
+# Local environments and caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local data and logs
+*.db
+*.log
+
+# Not needed at runtime
+.git/
+.github/
+.gitignore
+.dockerignore
+docker-compose.yml
+test_main.py
