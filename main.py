@@ -8,7 +8,7 @@ from auth import hash_password, verify_password, create_access_token, get_curren
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi.responses import JSONResponse
 from logging_config import logger
-from cache import redis_client
+from cache import redis_client, CACHE_TTL_SECONDS
 import json 
 
 
@@ -49,7 +49,7 @@ def read_tasks(db: Session = Depends(get_db), current_user: UserDB = Depends(get
     tasks = db.query(TaskDB).filter(TaskDB.owner_id == current_user.id).all()
     
     task_list = [{"id": t.id, "title": t.title, "description": t.description} for t in tasks]
-    redis_client.set(cache_key, json.dumps(task_list))  # step 3: store the result in Redis before returning
+    redis_client.set(cache_key, json.dumps(task_list), ex=CACHE_TTL_SECONDS)  # step 3: store the result in Redis before returning
     
     return tasks
 

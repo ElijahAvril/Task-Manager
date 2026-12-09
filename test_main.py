@@ -1,3 +1,10 @@
+import os
+
+# Tests get their own Redis database (production uses db 0). This must be set
+# before importing main, because cache.py builds the client at import time.
+TEST_REDIS_DB = 15
+os.environ["REDIS_DB"] = str(TEST_REDIS_DB)
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -5,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 from main import app
 from database import Base, get_db
+from cache import redis_client
 
 # Separate, throwaway database just for tests
 SQLALCHEMY_TEST_DATABASE_URL = "sqlite:///./test.db"
@@ -20,11 +28,20 @@ def override_get_db():
 
 app.dependency_overrides[get_db] = override_get_db
 
+def flush_test_cache():
+    # Refuse to flush anything but the test database, so a misconfigured
+    # environment can never wipe the production cache.
+    db = redis_client.connection_pool.connection_kwargs.get("db")
+    assert db == TEST_REDIS_DB, f"Refusing to flush Redis db {db}; tests must use db {TEST_REDIS_DB}"
+    redis_client.flushdb()
+
 @pytest.fixture(autouse=True)
 def setup_and_teardown():
     Base.metadata.create_all(bind=engine)  # fresh tables before each test
+    flush_test_cache()                     # clear leftovers from earlier runs
     yield
     Base.metadata.drop_all(bind=engine)    # wipe them after each test
+    flush_test_cache()                     # wipe the cache after each test
 
 client = TestClient(app)
 
